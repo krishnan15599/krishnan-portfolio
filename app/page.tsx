@@ -8,7 +8,7 @@ import { Contact } from "@/components/sections/Contact";
 
 export default function Home() {
   return (
-    <main className="min-h-screen bg-gray-950 text-white selection:bg-blue-500/30">
+    <main className="min-h-screen bg-[#050811] text-slate-100 selection:bg-cyan-500/30">
       <Navbar />
       <Hero />
       <About />

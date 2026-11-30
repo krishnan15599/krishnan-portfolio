@@ -1,15 +1,18 @@
 @import "tailwindcss";
 
 @theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
   --color-brand-primary: #6366f1;
-  --color-brand-secondary: #94a3b8;
-  --color-brand-accent: #f1f5f9;
+  --color-brand-cyan: #22d3ee;
+  --color-brand-emerald: #10b981;
 }
 
 :root {
-  --background: #0f172a;
+  --background: #050811;
   --foreground: #f1f5f9;
-  --surface: #1e293b;
+  --surface: #0c1222;
   --muted: #94a3b8;
 }
 
@@ -20,50 +23,69 @@ body {
   overflow-x: hidden;
 }
 
+h1, h2, h3, h4 {
+  font-family: var(--font-display);
+}
+
 @layer base {
   * {
-    @apply border-gray-800;
+    @apply border-slate-800/80;
   }
 }
 
 .glass {
-  @apply backdrop-blur-md bg-[#1e293b]/50 border border-slate-700/50 shadow-xl;
+  @apply backdrop-blur-xl bg-[#0c1222]/75 border border-white/10 shadow-2xl;
 }
 
-.card-elevated {
-  @apply bg-[#1e293b] border border-slate-700 shadow-xl hover:shadow-indigo-500/10 transition-all;
+.glass-subtle {
+  @apply backdrop-blur-md bg-white/[0.03] border border-white/[0.08];
 }
 
 .text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-[#f1f5f9] to-[#94a3b8];
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-200 to-indigo-400;
 }
 
-.gradient-border {
-  position: relative;
-  border-radius: theme(borderRadius.xl);
+.text-gradient-accent {
+  @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400;
 }
 
-.gradient-border::before {
-  content: "";
-  position: absolute;
-  inset: -1px;
-  border-radius: inherit;
-  padding: 1px;
-  background: linear-gradient(to right, #6366f1, #06b6d4);
-  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.bg-dot-pattern {
+  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes aurora-drift {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(1);
+  }
+  50% {
+    transform: translate(30px, -20px) scale(1.08);
+  }
+}
+
+.animate-aurora {
+  animation: aurora-drift 14s ease-in-out infinite;
+}
+
+.animate-aurora-delayed {
+  animation: aurora-drift 18s ease-in-out infinite reverse;
 }
 
 ::-webkit-scrollbar {
-  width: 10px;
+  width: 8px;
 }
 
 ::-webkit-scrollbar-track {
-  background: #0f172a;
+  background: #050811;
 }
 
 ::-webkit-scrollbar-thumb {
-  @apply bg-slate-800 rounded-full hover:bg-indigo-900 transition-colors;
+  @apply bg-slate-800 rounded-full hover:bg-cyan-500/40 transition-colors;
 }
