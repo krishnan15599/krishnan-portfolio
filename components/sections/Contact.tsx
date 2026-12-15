@@ -1,217 +1,259 @@
 "use client";
 
-import { useState } from "react";
-import { motion } from "framer-motion";
-import { Mail, Phone, Linkedin, Github, Send, Copy, Check } from "lucide-react";
+import { useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import { Check, Copy, FileText, Github, Linkedin, Phone, Send } from "lucide-react";
+import { resumeProfile } from "@/lib/resume-data";
+import { EASE } from "@/lib/motion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
+import { Magnetic } from "@/components/ui/Magnetic";
+
+const inputClass =
+    "w-full rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3.5 text-paper outline-none transition-[border-color,background-color,box-shadow] duration-300 placeholder:text-white/35 hover:border-white/20 focus:border-accent-light focus:bg-white/[0.06] focus:shadow-[0_0_0_4px_rgba(147,165,255,0.15)]";
 
 export function Contact() {
     const [copied, setCopied] = useState<"email" | "phone" | null>(null);
-    const [name, setName] = useState("");
-    const [email, setEmail] = useState("");
-    const [message, setMessage] = useState("");
-    const [submitted, setSubmitted] = useState(false);
+    const [sent, setSent] = useState(false);
+    const [form, setForm] = useState({ name: "", email: "", message: "" });
+    const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-    const handleCopy = async (text: string, type: "email" | "phone") => {
+    const copy = async (text: string, kind: "email" | "phone") => {
         try {
             await navigator.clipboard.writeText(text);
-            setCopied(type);
-            setTimeout(() => setCopied(null), 2000);
+            setCopied(kind);
+            clearTimeout(timer.current);
+            timer.current = setTimeout(() => setCopied(null), 2200);
         } catch {
-            // Clipboard may be unavailable in restricted contexts
+            // Clipboard can be unavailable (e.g. insecure context); the mailto link still works.
         }
     };
 
+    const update = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+        setForm((f) => ({ ...f, [field]: e.target.value }));
+
     const handleSubmit = (e: React.FormEvent) => {
         e.preventDefault();
-        const subject = encodeURIComponent(
-            `Portfolio Inquiry from ${name.trim() || "Visitor"}`
-        );
-        const body = encodeURIComponent(
-            `Name: ${name}\nEmail: ${email}\n\n${message}`
-        );
-        window.location.href = `mailto:Krishnan15599@gmail.com?subject=${subject}&body=${body}`;
-        setSubmitted(true);
-        setTimeout(() => setSubmitted(false), 3500);
+        const subject = encodeURIComponent(`Portfolio inquiry from ${form.name.trim() || "a visitor"}`);
+        const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\n\n${form.message}`);
+        window.location.href = `mailto:${resumeProfile.email}?subject=${subject}&body=${body}`;
+        setSent(true);
+        setTimeout(() => setSent(false), 4000);
     };
 
     return (
-        <section id="contact" className="py-28 relative border-t border-white/5">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="p-7 md:p-14 rounded-3xl glass relative overflow-hidden">
-                    <div className="absolute -top-28 -right-28 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-                    <div className="absolute -bottom-28 -left-28 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 relative z-10">
-                        <div>
-                            <motion.h2
-                                initial={{ opacity: 0, x: -20 }}
-                                whileInView={{ opacity: 1, x: 0 }}
-                                viewport={{ once: true }}
-                                className="text-4xl md:text-5xl font-black mb-6 leading-[1.1] text-white"
-                            >
-                                Let&apos;s Build Something{" "}
-                                <span className="text-gradient-accent">Impactful</span>
-                            </motion.h2>
-
-                            <p className="text-base md:text-lg text-slate-400 mb-10 leading-relaxed">
-                                Open to Software Engineer / Full-Stack opportunities in SaaS and product companies — especially Angular, React, TypeScript, and real-time Node.js platforms.
-                            </p>
-
-                            <div className="space-y-4">
-                                <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-cyan-400/30 transition-all">
-                                    <a
-                                        href="mailto:Krishnan15599@gmail.com"
-                                        className="flex items-center gap-4 group min-w-0"
-                                    >
-                                        <div className="p-3 rounded-xl bg-cyan-500/10 text-cyan-400 border border-cyan-500/20">
-                                            <Mail className="w-5 h-5" />
-                                        </div>
-                                        <div className="min-w-0">
-                                            <div className="text-[11px] font-mono text-slate-400 uppercase tracking-widest">
-                                                Email
-                                            </div>
-                                            <div className="text-sm sm:text-base font-medium text-white group-hover:text-cyan-300 transition-colors truncate">
-                                                Krishnan15599@gmail.com
-                                            </div>
-                                        </div>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopy("Krishnan15599@gmail.com", "email")}
-                                        aria-label="Copy email"
-                                        className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors shrink-0 cursor-pointer"
-                                    >
-                                        {copied === "email" ? (
-                                            <Check className="w-4 h-4 text-emerald-400" />
-                                        ) : (
-                                            <Copy className="w-4 h-4" />
-                                        )}
-                                    </button>
-                                </div>
-
-                                <div className="flex items-center justify-between gap-4 p-4 rounded-2xl bg-white/[0.03] border border-white/[0.07] hover:border-cyan-400/30 transition-all">
-                                    <a
-                                        href="tel:+919994094528"
-                                        className="flex items-center gap-4 group"
-                                    >
-                                        <div className="p-3 rounded-xl bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
-                                            <Phone className="w-5 h-5" />
-                                        </div>
-                                        <div>
-                                            <div className="text-[11px] font-mono text-slate-400 uppercase tracking-widest">
-                                                Phone
-                                            </div>
-                                            <div className="text-sm sm:text-base font-medium text-white group-hover:text-indigo-300 transition-colors">
-                                                +91 99940 94528
-                                            </div>
-                                        </div>
-                                    </a>
-                                    <button
-                                        type="button"
-                                        onClick={() => handleCopy("+91 99940 94528", "phone")}
-                                        aria-label="Copy phone"
-                                        className="p-2.5 rounded-xl bg-white/[0.04] hover:bg-white/[0.08] text-slate-400 hover:text-white transition-colors shrink-0 cursor-pointer"
-                                    >
-                                        {copied === "phone" ? (
-                                            <Check className="w-4 h-4 text-emerald-400" />
-                                        ) : (
-                                            <Copy className="w-4 h-4" />
-                                        )}
-                                    </button>
-                                </div>
-                            </div>
-
-                            <div className="mt-8 flex gap-3">
-                                <motion.a
-                                    href="https://www.linkedin.com/in/krishnan-k-a2bb4a17b/"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    whileHover={{ y: -2 }}
-                                    className="px-4 py-3 rounded-xl glass-subtle text-slate-300 hover:text-white hover:border-cyan-400/40 flex items-center gap-2 text-sm font-medium transition-all"
-                                >
-                                    <Linkedin className="w-4 h-4 text-cyan-400" />
-                                    LinkedIn
-                                </motion.a>
-                                <motion.a
-                                    href="https://github.com/krishnan15599"
-                                    target="_blank"
-                                    rel="noopener noreferrer"
-                                    whileHover={{ y: -2 }}
-                                    className="px-4 py-3 rounded-xl glass-subtle text-slate-300 hover:text-white hover:border-white/30 flex items-center gap-2 text-sm font-medium transition-all"
-                                >
-                                    <Github className="w-4 h-4" />
-                                    GitHub
-                                </motion.a>
-                            </div>
+        <section id="contact" className="relative py-28 md:py-36">
+            <div className="container-page">
+                <Reveal blur={false} y={40}>
+                    <div className="relative isolate overflow-hidden rounded-[2rem] bg-ink px-6 py-14 text-paper sm:px-12 md:px-16 md:py-20">
+                        {/* Background */}
+                        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+                            <div className="bg-grid-dark absolute inset-0 [mask-image:radial-gradient(ellipse_at_top_left,#000_20%,transparent_70%)]" />
+                            <div className="absolute -left-24 -top-24 h-96 w-96 animate-blob rounded-full bg-accent/50 blur-[110px]" />
+                            <div
+                                className="absolute -bottom-32 right-0 h-80 w-80 animate-blob rounded-full bg-[#ffb48a]/20 blur-[110px]"
+                                style={{ animationDelay: "-9s" }}
+                            />
                         </div>
 
-                        <motion.div
-                            initial={{ opacity: 0, x: 20 }}
-                            whileInView={{ opacity: 1, x: 0 }}
-                            viewport={{ once: true }}
-                        >
-                            <form onSubmit={handleSubmit} className="space-y-5">
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-mono uppercase tracking-wider text-slate-400 ml-1">
-                                            Name
-                                        </label>
-                                        <input
-                                            type="text"
-                                            required
-                                            value={name}
-                                            onChange={(e) => setName(e.target.value)}
-                                            placeholder="Your name"
-                                            className="w-full p-4 rounded-2xl bg-[#070b16]/80 border border-white/10 focus:border-cyan-400/50 outline-none transition-all text-white placeholder:text-slate-600"
-                                        />
+                        <div className="grid gap-14 lg:grid-cols-12 lg:gap-12">
+                            <div className="lg:col-span-6">
+                                <SectionHeading
+                                    index="05"
+                                    label="Contact"
+                                    tone="dark"
+                                    className="mb-8 md:mb-10"
+                                    lines={[
+                                        "Have a role in mind?",
+                                        <>
+                                            <span className="font-serif font-normal italic text-accent-light">
+                                                Let&apos;s talk.
+                                            </span>
+                                        </>,
+                                    ]}
+                                    description="Open to Software Engineer and Full-Stack roles at SaaS and product companies, especially Angular, React, TypeScript, real-time Node.js and AI-powered systems."
+                                />
+
+                                <Reveal delay={0.15}>
+                                    <div className="eyebrow text-white/50">Email me directly</div>
+                                    <div className="relative mt-3 flex flex-wrap items-center gap-3">
+                                        <a
+                                            href={`mailto:${resumeProfile.email}`}
+                                            className="break-all font-display text-2xl font-medium tracking-tight underline decoration-white/25 decoration-1 underline-offset-[10px] transition-colors duration-300 hover:decoration-accent-light sm:text-3xl"
+                                        >
+                                            {resumeProfile.email}
+                                        </a>
+                                        <button
+                                            type="button"
+                                            onClick={() => copy(resumeProfile.email, "email")}
+                                            aria-label="Copy email address"
+                                            className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-white/15 text-white/80 transition-colors duration-300 hover:bg-white hover:text-ink"
+                                        >
+                                            <AnimatePresence mode="wait" initial={false}>
+                                                <motion.span
+                                                    key={copied === "email" ? "check" : "copy"}
+                                                    initial={{ scale: 0.5, opacity: 0, rotate: -30 }}
+                                                    animate={{ scale: 1, opacity: 1, rotate: 0 }}
+                                                    exit={{ scale: 0.5, opacity: 0, rotate: 30 }}
+                                                    transition={{ duration: 0.2 }}
+                                                >
+                                                    {copied === "email" ? (
+                                                        <Check className="h-4 w-4 text-emerald-400" />
+                                                    ) : (
+                                                        <Copy className="h-4 w-4" />
+                                                    )}
+                                                </motion.span>
+                                            </AnimatePresence>
+                                        </button>
                                     </div>
-                                    <div className="space-y-2">
-                                        <label className="text-xs font-mono uppercase tracking-wider text-slate-400 ml-1">
-                                            Email
-                                        </label>
-                                        <input
-                                            type="email"
-                                            required
-                                            value={email}
-                                            onChange={(e) => setEmail(e.target.value)}
-                                            placeholder="you@company.com"
-                                            className="w-full p-4 rounded-2xl bg-[#070b16]/80 border border-white/10 focus:border-cyan-400/50 outline-none transition-all text-white placeholder:text-slate-600"
-                                        />
+
+                                    <div className="mt-6 flex items-center gap-3 text-white/70">
+                                        <Phone className="h-4 w-4" />
+                                        <a href={`tel:+91${resumeProfile.phone}`} className="transition-colors hover:text-white">
+                                            {resumeProfile.phoneFormatted}
+                                        </a>
+                                        <button
+                                            type="button"
+                                            onClick={() => copy(resumeProfile.phoneFormatted, "phone")}
+                                            className="rounded-full px-2 py-0.5 text-xs text-white/50 transition-colors hover:bg-white/10 hover:text-white"
+                                        >
+                                            {copied === "phone" ? "Copied" : "Copy"}
+                                        </button>
                                     </div>
-                                </div>
-                                <div className="space-y-2">
-                                    <label className="text-xs font-mono uppercase tracking-wider text-slate-400 ml-1">
-                                        Message
-                                    </label>
-                                    <textarea
-                                        required
-                                        rows={5}
-                                        value={message}
-                                        onChange={(e) => setMessage(e.target.value)}
-                                        placeholder="Hi Krishnan, I'd like to discuss..."
-                                        className="w-full p-4 rounded-2xl bg-[#070b16]/80 border border-white/10 focus:border-cyan-400/50 outline-none transition-all text-white placeholder:text-slate-600 resize-none"
-                                    />
-                                </div>
-                                <motion.button
-                                    type="submit"
-                                    whileHover={{ scale: 1.01 }}
-                                    whileTap={{ scale: 0.99 }}
-                                    className="w-full py-4 rounded-2xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-white font-bold flex items-center justify-center gap-2 shadow-xl shadow-cyan-500/20 hover:shadow-cyan-500/35 transition-all cursor-pointer"
+
+                                    <div className="mt-10 flex flex-wrap gap-2.5">
+                                        <a
+                                            href={resumeProfile.linkedin}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn h-11 border border-white/15 px-5 text-white/85 hover:border-white hover:text-white"
+                                        >
+                                            <Linkedin className="h-4 w-4" />
+                                            LinkedIn
+                                        </a>
+                                        <a
+                                            href={resumeProfile.github}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="btn h-11 border border-white/15 px-5 text-white/85 hover:border-white hover:text-white"
+                                        >
+                                            <Github className="h-4 w-4" />
+                                            GitHub
+                                        </a>
+                                        <Link href="/resume" className="btn h-11 bg-white px-5 text-ink hover:bg-accent-light">
+                                            <FileText className="h-4 w-4" />
+                                            Resume
+                                        </Link>
+                                    </div>
+                                </Reveal>
+                            </div>
+
+                            <Reveal delay={0.2} className="lg:col-span-6">
+                                <form
+                                    onSubmit={handleSubmit}
+                                    className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 backdrop-blur-sm sm:p-8"
                                 >
-                                    <span>{submitted ? "Opening Email Client..." : "Send Message"}</span>
-                                    <Send className="w-4 h-4" />
-                                </motion.button>
-                            </form>
-                        </motion.div>
+                                    <div className="grid gap-5 sm:grid-cols-2">
+                                        <div className="space-y-2">
+                                            <label htmlFor="contact-name" className="text-sm font-medium text-white/75">
+                                                Name
+                                            </label>
+                                            <input
+                                                id="contact-name"
+                                                type="text"
+                                                required
+                                                autoComplete="name"
+                                                value={form.name}
+                                                onChange={update("name")}
+                                                placeholder="Your name"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                        <div className="space-y-2">
+                                            <label htmlFor="contact-email" className="text-sm font-medium text-white/75">
+                                                Email
+                                            </label>
+                                            <input
+                                                id="contact-email"
+                                                type="email"
+                                                required
+                                                autoComplete="email"
+                                                value={form.email}
+                                                onChange={update("email")}
+                                                placeholder="you@company.com"
+                                                className={inputClass}
+                                            />
+                                        </div>
+                                    </div>
+                                    <div className="mt-5 space-y-2">
+                                        <label htmlFor="contact-message" className="text-sm font-medium text-white/75">
+                                            Message
+                                        </label>
+                                        <textarea
+                                            id="contact-message"
+                                            required
+                                            rows={6}
+                                            value={form.message}
+                                            onChange={update("message")}
+                                            placeholder="Hi Krishnan, I'd like to talk about…"
+                                            className={`${inputClass} resize-none`}
+                                        />
+                                    </div>
+
+                                    <Magnetic strength={0.12} className="mt-6 block w-full">
+                                        <button type="submit" className="btn btn-accent group h-14 w-full text-base">
+                                            <AnimatePresence mode="wait" initial={false}>
+                                                <motion.span
+                                                    key={sent ? "sent" : "idle"}
+                                                    initial={{ y: 14, opacity: 0 }}
+                                                    animate={{ y: 0, opacity: 1 }}
+                                                    exit={{ y: -14, opacity: 0 }}
+                                                    transition={{ duration: 0.25, ease: EASE }}
+                                                    className="inline-flex items-center gap-2"
+                                                >
+                                                    {sent ? (
+                                                        <>
+                                                            Opening your email app
+                                                            <Check className="h-4 w-4" />
+                                                        </>
+                                                    ) : (
+                                                        <>
+                                                            Send message
+                                                            <Send className="h-4 w-4 transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-1" />
+                                                        </>
+                                                    )}
+                                                </motion.span>
+                                            </AnimatePresence>
+                                        </button>
+                                    </Magnetic>
+                                    <p className="mt-4 text-center text-xs text-white/45">
+                                        Opens your email app with the message pre-filled.
+                                    </p>
+                                </form>
+                            </Reveal>
+                        </div>
                     </div>
-                </div>
+                </Reveal>
             </div>
 
-            <footer className="mt-20 pt-10 border-t border-white/5 text-center">
-                <p className="text-slate-500 text-xs font-mono">
-                    © 2026 Krishnan K · Bengaluru, India · Built with Next.js, Tailwind CSS &amp; Framer Motion
-                </p>
-            </footer>
+            {/* Copy toast */}
+            <div role="status" className="pointer-events-none fixed inset-x-0 bottom-6 z-[80] flex justify-center">
+                <AnimatePresence>
+                    {copied && (
+                        <motion.div
+                            initial={{ opacity: 0, y: 24, scale: 0.95 }}
+                            animate={{ opacity: 1, y: 0, scale: 1 }}
+                            exit={{ opacity: 0, y: 24, scale: 0.95 }}
+                            transition={{ duration: 0.35, ease: EASE }}
+                            className="flex items-center gap-2 rounded-full bg-ink px-5 py-3 text-sm font-medium text-paper shadow-2xl ring-1 ring-white/10"
+                        >
+                            <Check className="h-4 w-4 text-emerald-400" />
+                            {copied === "email" ? "Email copied to clipboard" : "Phone number copied"}
+                        </motion.div>
+                    )}
+                </AnimatePresence>
+            </div>
         </section>
     );
 }

@@ -1,238 +1,330 @@
 "use client";
 
-import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import {
-    Briefcase,
-    Building2,
-    MapPin,
-    Calendar,
-    CheckCircle2,
-    Layers,
-    ExternalLink,
-} from "lucide-react";
+import { useRef, useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
+import { Calendar, ChevronDown, Globe, MapPin } from "lucide-react";
+import { experiences, msgkartApps, type ExperienceItem } from "@/lib/resume-data";
+import { cn } from "@/lib/utils";
+import { EASE, SPRING } from "@/lib/motion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal } from "@/components/ui/Reveal";
 
-const msgkartApps = [
-    {
-        id: "crm",
-        name: "CRM (Angular 19)",
-        host: "crm.msgkart.com",
-        summary:
-            "Enterprise omnichannel CRM with Campaign Manager (WhatsApp, RCS, SMS), WebSocket Chat Inbox, WebRTC/SIP.js/Plivo Calling, DrawFlow/IVR Studio, Razorpay Wallet & Billing, AI Voice/Chat Agents, Leads, Contacts, and Ticketing.",
-    },
-    {
-        id: "collections",
-        name: "Collections Portal (React)",
-        host: "Msgkart & Digitap",
-        summary:
-            "Loan recovery & collections suite featuring AND/OR bucket rules, scheduled multi-channel sends, overdue case management, agent desk with promise-to-pay & payment links, browser calling, bulk CSV upload, and embedded Angular Studio iframes.",
-    },
-    {
-        id: "superadmin",
-        name: "Super Admin (React)",
-        host: "admin.msgkart.com",
-        summary:
-            "Platform governance console for business onboarding approvals, reseller plans, subscription bundle & pulse-rate overrides, per-business wallet credits/debits, partner credit top-ups, and platform-wide traffic analytics.",
-    },
-    {
-        id: "partner",
-        name: "Partner Portal (React)",
-        host: "White-label Domains",
-        summary:
-            "Reseller & white-label partner portal with a 4-step customer onboarding wizard, customer rate-card & service requests, wallet recharge requests, custom DNS/SSL domain settings, and live-preview brand-colour theming.",
-    },
-];
+const categories = ["All", "CRM & Real-Time", "Portals & Billing", "Platform & Docs"] as const;
+type Category = (typeof categories)[number];
 
-const experiences = [
-    {
-        role: "Software Engineer",
-        company: "MsgKart",
-        location: "Bengaluru, India",
-        date: "Dec 2024 – Present (2 yrs)",
-        subtitle:
-            "AI-powered SaaS CRM platform for omnichannel business communication across WhatsApp, RCS, SMS, Email, and Voice.",
-        hasEcosystem: true,
-        points: [
-            "Built Campaign Manager workflows in Angular 19 and TypeScript across WhatsApp, RCS, and SMS: template & flow campaigns, scheduled sends, audience targeting (CSV, tags, queries), rechurn logic, credit checks, and RCS-to-SMS fallback.",
-            "Engineered a real-time WhatsApp/RCS inbox on a WebSocket layer with heartbeat, auto-reconnect, message status tracking (sent, delivered, read, failed), an offline outbox, and agent tools.",
-            "Enabled browser-based WhatsApp Business Calling using WebRTC, SIP.js, and Plivo SDK: call pop-ups, click-to-call, auto-dialer, and a calling dashboard with recordings and transcripts.",
-            "Produced visual automation tools: drag-and-drop WhatsApp chatbot flow builder, RCS flow & form builders, Meta WhatsApp Flows, IVR flow builder, and a DLT-compliant SMS module.",
-            "Owned the Recharge Wallet and Billing modules end-to-end — GST calculation, real-time pricing, usage, statements, rate card, invoices, and Razorpay payment integration.",
-            "Built React + TypeScript Collections, Super Admin, and Partner (reseller / white-label) portals, and integrated Angular & React apps via an iframe/postMessage layer plus Zoho and webhook integrations.",
-        ],
-    },
-    {
-        role: "Frontend Developer",
-        company: "Propass",
-        location: "Coimbatore, India",
-        date: "Nov 2023 – Nov 2024",
-        subtitle: "Event ticketing and booking platform.",
-        hasEcosystem: false,
-        points: [
-            "Crafted responsive dashboards and customer-facing booking modules using React, Material UI, and Bootstrap.",
-            "Authored reusable UI components and optimized performance across event listing, ticket booking, and payment workflows.",
-            "Proposed UX improvements for high-traffic flows and integrated REST APIs across multiple modules with backend developers.",
-        ],
-    },
-    {
-        role: "Associate Software Engineer",
-        company: "Tech Mahindra",
-        location: "India",
-        date: "Aug 2021 – Sep 2022",
-        subtitle: "Enterprise application development and cloud support workflows.",
-        hasEcosystem: false,
-        points: [
-            "Completed structured training in enterprise application development, cloud platforms (Azure, AWS, Terraform), and support workflows.",
-            "Supported bug fixing, cross-browser testing, and JIRA defect tracking across production environments.",
-        ],
-    },
-];
+const stacks: Record<string, string[]> = {
+    MsgKart: ["Angular 19", "React", "TypeScript", "RxJS", "WebSocket", "WebRTC", "Razorpay", "Docusaurus"],
+    Propass: ["React", "Material UI", "Bootstrap", "REST APIs"],
+    "Tech Mahindra": ["Azure", "AWS", "Terraform", "JIRA"],
+};
 
-export function Experience() {
-    const [activeApp, setActiveApp] = useState(msgkartApps[0].id);
-    const currentApp = msgkartApps.find((a) => a.id === activeApp) ?? msgkartApps[0];
+const COLLAPSED_COUNT = 5;
+
+function AppSuite() {
+    const [activeId, setActiveId] = useState(msgkartApps[0].id);
+    const app = msgkartApps.find((a) => a.id === activeId) ?? msgkartApps[0];
 
     return (
-        <section id="experience" className="py-28 relative border-t border-white/5">
-            <div className="max-w-6xl mx-auto px-4">
-                <motion.div
-                    initial={{ opacity: 0, y: 20 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="flex flex-col items-center text-center mb-16"
-                >
-                    <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-xs font-mono text-indigo-400 mb-4">
-                        <Briefcase className="w-3.5 h-3.5" />
-                        EXPERIENCE
-                    </div>
-                    <h2 className="text-4xl md:text-5xl font-black mb-4 text-white">
-                        Professional <span className="text-gradient-accent">Journey</span>
-                    </h2>
-                    <p className="text-slate-400 text-base md:text-lg max-w-2xl">
-                        3+ years shipping enterprise SaaS platforms, real-time communication suites, and high-traffic consumer apps.
-                    </p>
-                </motion.div>
+        <div className="mt-8 rounded-2xl border border-line bg-paper p-4 sm:p-5">
+            <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="eyebrow">MsgKart production suite · 4 apps</span>
+                <span className="text-xs text-neutral-500">Select an app</span>
+            </div>
 
-                <div className="relative space-y-10 before:hidden md:before:block before:absolute before:left-8 before:top-6 before:bottom-6 before:w-px before:bg-gradient-to-b before:from-cyan-500/60 before:via-indigo-500/40 before:to-transparent">
-                    {experiences.map((exp, i) => (
-                        <motion.div
-                            key={exp.role + exp.company}
-                            initial={{ opacity: 0, y: 26 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-60px" }}
-                            transition={{ delay: i * 0.08, duration: 0.5 }}
-                            className="relative md:pl-20"
+            <div className="flex flex-wrap gap-1">
+                {msgkartApps.map((item) => {
+                    const isActive = item.id === activeId;
+                    return (
+                        <button
+                            key={item.id}
+                            type="button"
+                            onClick={() => setActiveId(item.id)}
+                            aria-pressed={isActive}
+                            className={cn(
+                                "relative shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition-colors duration-300",
+                                isActive ? "text-white" : "text-neutral-600 hover:bg-black/[0.04] hover:text-ink"
+                            )}
                         >
-                            {/* Timeline Dot */}
-                            <div className="hidden md:flex absolute left-[23px] top-9 w-5 h-5 rounded-full bg-[#050811] border-2 border-cyan-400 items-center justify-center shadow-[0_0_15px_rgba(34,211,238,0.5)]">
-                                <div className="w-2 h-2 rounded-full bg-cyan-400" />
-                            </div>
+                            {isActive && (
+                                <motion.span
+                                    layoutId="app-suite-pill"
+                                    transition={SPRING}
+                                    className="absolute inset-0 rounded-full bg-accent"
+                                />
+                            )}
+                            <span className="relative">{item.name}</span>
+                        </button>
+                    );
+                })}
+            </div>
 
-                            <div className="p-7 md:p-10 rounded-3xl glass hover:border-cyan-500/30 transition-all group">
-                                <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 mb-6 pb-6 border-b border-white/10">
-                                    <div>
-                                        <div className="flex flex-wrap items-center gap-3 mb-2">
-                                            <h3 className="text-2xl md:text-3xl font-bold text-white">
-                                                {exp.role}
-                                            </h3>
-                                            <span className="px-3 py-1 rounded-full text-xs font-mono bg-cyan-500/10 text-cyan-300 border border-cyan-500/20">
-                                                {exp.company}
+            <AnimatePresence mode="wait" initial={false}>
+                <motion.div
+                    key={app.id}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -8 }}
+                    transition={{ duration: 0.3, ease: EASE }}
+                    className="mt-3 rounded-xl border border-line bg-white p-4 sm:p-5"
+                    aria-live="polite"
+                >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-display text-base font-semibold">{app.name}</span>
+                        <span className="inline-flex items-center gap-1.5 font-mono text-[11px] text-neutral-500">
+                            <Globe className="h-3 w-3" />
+                            {app.host}
+                        </span>
+                    </div>
+                    <p className="mt-2 text-sm leading-relaxed text-neutral-600">{app.summary}</p>
+                </motion.div>
+            </AnimatePresence>
+        </div>
+    );
+}
+
+function Contributions({ exp }: { exp: ExperienceItem }) {
+    const [category, setCategory] = useState<Category>("All");
+    const [expanded, setExpanded] = useState(false);
+
+    const filtered =
+        exp.hasEcosystem && category !== "All"
+            ? exp.points.filter((p) => p.category === category)
+            : exp.points;
+    const canCollapse = filtered.length > COLLAPSED_COUNT;
+    const visible = canCollapse && !expanded ? filtered.slice(0, COLLAPSED_COUNT) : filtered;
+
+    return (
+        <div className="mt-8">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <h4 className="eyebrow">Key contributions ({filtered.length})</h4>
+                {exp.hasEcosystem && (
+                    <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
+                        {categories.map((cat) => {
+                            const isActive = cat === category;
+                            return (
+                                <button
+                                    key={cat}
+                                    type="button"
+                                    onClick={() => setCategory(cat)}
+                                    aria-pressed={isActive}
+                                    className={cn(
+                                        "relative shrink-0 rounded-full px-3.5 py-1.5 text-xs font-medium transition-colors duration-300",
+                                        isActive ? "text-paper" : "text-neutral-600 hover:text-ink"
+                                    )}
+                                >
+                                    {isActive && (
+                                        <motion.span
+                                            layoutId="contrib-pill"
+                                            transition={SPRING}
+                                            className="absolute inset-0 rounded-full bg-ink"
+                                        />
+                                    )}
+                                    <span className="relative">{cat}</span>
+                                </button>
+                            );
+                        })}
+                    </div>
+                )}
+            </div>
+
+            <ul className="space-y-1">
+                <AnimatePresence mode="popLayout" initial={false}>
+                    {visible.map((point, j) => (
+                        <motion.li
+                            key={point.text}
+                            layout
+                            initial={{ opacity: 0, x: 12 }}
+                            animate={{ opacity: 1, x: 0, transition: { delay: j * 0.03, duration: 0.35, ease: EASE } }}
+                            exit={{ opacity: 0, x: -12, transition: { duration: 0.2 } }}
+                            className="group/item flex gap-4 rounded-xl px-3 py-3 transition-colors duration-300 hover:bg-paper"
+                        >
+                            <span className="mt-[0.55rem] h-1.5 w-1.5 shrink-0 rounded-full bg-neutral-300 transition-all duration-300 group-hover/item:scale-150 group-hover/item:bg-accent" />
+                            <span className="text-[15px] leading-relaxed text-neutral-600 transition-colors group-hover/item:text-ink">
+                                {point.text}
+                            </span>
+                        </motion.li>
+                    ))}
+                </AnimatePresence>
+            </ul>
+
+            {canCollapse && (
+                <button
+                    type="button"
+                    onClick={() => setExpanded((v) => !v)}
+                    aria-expanded={expanded}
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-full border border-line px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-ink"
+                >
+                    {expanded ? "Show less" : `Show all ${filtered.length} contributions`}
+                    <ChevronDown
+                        className={cn("h-4 w-4 transition-transform duration-300", expanded && "rotate-180")}
+                    />
+                </button>
+            )}
+        </div>
+    );
+}
+
+export function Experience() {
+    const [active, setActive] = useState(0);
+    const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
+    const exp = experiences[active];
+
+    const handleKeyDown = (e: React.KeyboardEvent) => {
+        const keys = ["ArrowDown", "ArrowRight", "ArrowUp", "ArrowLeft", "Home", "End"];
+        if (!keys.includes(e.key)) return;
+        e.preventDefault();
+        const last = experiences.length - 1;
+        let next = active;
+        if (e.key === "ArrowDown" || e.key === "ArrowRight") next = active === last ? 0 : active + 1;
+        if (e.key === "ArrowUp" || e.key === "ArrowLeft") next = active === 0 ? last : active - 1;
+        if (e.key === "Home") next = 0;
+        if (e.key === "End") next = last;
+        setActive(next);
+        tabRefs.current[next]?.focus();
+    };
+
+    return (
+        <section id="experience" className="relative border-t border-line bg-paper-2/70 py-28 md:py-36">
+            <div className="container-page">
+                <SectionHeading
+                    index="02"
+                    label="Experience"
+                    lines={[
+                        "Where I've been",
+                        <>
+                            shipping <span className="serif-accent">production</span> code.
+                        </>,
+                    ]}
+                    description="3+ years across enterprise SaaS platforms, real-time omnichannel suites, release engineering and consumer ticketing apps."
+                />
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:gap-10">
+                    {/* Tab list */}
+                    <Reveal className="min-w-0 lg:col-span-4">
+                        <div
+                            role="tablist"
+                            aria-label="Companies"
+                            aria-orientation="vertical"
+                            onKeyDown={handleKeyDown}
+                            className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto px-5 pb-2 sm:-mx-8 sm:px-8 lg:sticky lg:top-28 lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0"
+                        >
+                            {experiences.map((item, i) => {
+                                const selected = i === active;
+                                return (
+                                    <button
+                                        key={item.company}
+                                        ref={(el) => {
+                                            tabRefs.current[i] = el;
+                                        }}
+                                        type="button"
+                                        role="tab"
+                                        id={`exp-tab-${i}`}
+                                        aria-selected={selected}
+                                        aria-controls="exp-panel"
+                                        tabIndex={selected ? 0 : -1}
+                                        onClick={() => setActive(i)}
+                                        className={cn(
+                                            "relative min-w-[220px] shrink-0 rounded-2xl p-5 text-left transition-colors duration-300 lg:min-w-0",
+                                            selected ? "text-paper" : "text-ink hover:bg-black/[0.04]"
+                                        )}
+                                    >
+                                        {selected && (
+                                            <motion.span
+                                                layoutId="exp-tab"
+                                                transition={SPRING}
+                                                className="absolute inset-0 rounded-2xl bg-ink shadow-[0_20px_40px_-20px_rgba(14,14,16,0.5)]"
+                                            />
+                                        )}
+                                        <span className="relative block">
+                                            <span className="flex items-center justify-between gap-3">
+                                                <span
+                                                    className={cn(
+                                                        "font-mono text-[11px] uppercase tracking-[0.14em]",
+                                                        selected ? "text-white/60" : "text-neutral-500"
+                                                    )}
+                                                >
+                                                    {item.date}
+                                                </span>
+                                                {i === 0 && (
+                                                    <span
+                                                        className={cn(
+                                                            "rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider",
+                                                            selected ? "bg-accent text-white" : "bg-accent-soft text-accent"
+                                                        )}
+                                                    >
+                                                        Now
+                                                    </span>
+                                                )}
                                             </span>
-                                        </div>
-                                        <p className="text-sm text-slate-400">{exp.subtitle}</p>
-                                    </div>
+                                            <span className="mt-2 block font-display text-xl font-semibold tracking-tight">
+                                                {item.company}
+                                            </span>
+                                            <span
+                                                className={cn(
+                                                    "block text-sm",
+                                                    selected ? "text-white/70" : "text-neutral-600"
+                                                )}
+                                            >
+                                                {item.role}
+                                            </span>
+                                        </span>
+                                    </button>
+                                );
+                            })}
+                        </div>
+                    </Reveal>
 
-                                    <div className="flex flex-wrap lg:flex-col lg:items-end gap-3 lg:gap-1.5 text-xs font-mono text-slate-400 shrink-0">
-                                        <div className="flex items-center gap-1.5 text-slate-300">
-                                            <Calendar className="w-3.5 h-3.5 text-cyan-400" />
-                                            <span>{exp.date}</span>
-                                        </div>
-                                        <div className="flex items-center gap-1.5">
-                                            <MapPin className="w-3.5 h-3.5 text-indigo-400" />
-                                            <span>{exp.location}</span>
-                                        </div>
+                    {/* Panel */}
+                    <div className="min-w-0 lg:col-span-8">
+                        <AnimatePresence mode="wait" initial={false}>
+                            <motion.div
+                                key={exp.company}
+                                id="exp-panel"
+                                role="tabpanel"
+                                aria-labelledby={`exp-tab-${active}`}
+                                initial={{ opacity: 0, y: 18, filter: "blur(6px)" }}
+                                animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                                exit={{ opacity: 0, y: -12, filter: "blur(6px)" }}
+                                transition={{ duration: 0.45, ease: EASE }}
+                                className="card p-6 sm:p-10"
+                            >
+                                <div className="flex flex-col gap-4 border-b border-line pb-6 sm:flex-row sm:items-start sm:justify-between">
+                                    <div>
+                                        <h3 className="font-display text-2xl font-semibold tracking-tight sm:text-3xl">
+                                            {exp.role} <span className="text-accent">@ {exp.company}</span>
+                                        </h3>
+                                        <p className="mt-2 max-w-xl text-sm leading-relaxed text-neutral-600">
+                                            {exp.subtitle}
+                                        </p>
+                                    </div>
+                                    <div className="flex shrink-0 flex-wrap gap-x-4 gap-y-1.5 font-mono text-xs text-neutral-600 sm:flex-col sm:items-end">
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <Calendar className="h-3.5 w-3.5" />
+                                            {exp.date}
+                                        </span>
+                                        <span className="inline-flex items-center gap-1.5">
+                                            <MapPin className="h-3.5 w-3.5" />
+                                            {exp.location}
+                                        </span>
                                     </div>
                                 </div>
 
-                                {/* Interactive MsgKart 4-App Ecosystem Switcher */}
-                                {exp.hasEcosystem && (
-                                    <div className="mb-8 p-5 rounded-2xl bg-[#070b16]/90 border border-white/[0.07]">
-                                        <div className="flex items-center justify-between flex-wrap gap-2 mb-4">
-                                            <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-cyan-400">
-                                                <Layers className="w-4 h-4" />
-                                                MsgKart 4-App Production Ecosystem
-                                            </div>
-                                            <span className="text-[11px] font-mono text-slate-500">
-                                                Click to inspect each portal
+                                {stacks[exp.company] && (
+                                    <div className="mt-6 flex flex-wrap gap-1.5">
+                                        {stacks[exp.company].map((tech) => (
+                                            <span key={tech} className="chip bg-paper font-mono text-[11px]">
+                                                {tech}
                                             </span>
-                                        </div>
-
-                                        <div className="flex flex-wrap gap-2 mb-4">
-                                            {msgkartApps.map((app) => {
-                                                const isActive = app.id === activeApp;
-                                                return (
-                                                    <button
-                                                        key={app.id}
-                                                        type="button"
-                                                        onClick={() => setActiveApp(app.id)}
-                                                        className={`px-3.5 py-2 rounded-xl text-xs font-semibold transition-all cursor-pointer ${
-                                                            isActive
-                                                                ? "bg-gradient-to-r from-cyan-500/20 to-indigo-500/20 text-white border border-cyan-400/50 shadow-sm"
-                                                                : "bg-white/[0.03] text-slate-400 border border-white/5 hover:text-white hover:bg-white/[0.06]"
-                                                        }`}
-                                                    >
-                                                        {app.name}
-                                                    </button>
-                                                );
-                                            })}
-                                        </div>
-
-                                        <AnimatePresence mode="wait">
-                                            <motion.div
-                                                key={currentApp.id}
-                                                initial={{ opacity: 0, y: 6 }}
-                                                animate={{ opacity: 1, y: 0 }}
-                                                exit={{ opacity: 0, y: -6 }}
-                                                transition={{ duration: 0.2 }}
-                                                className="p-4 rounded-xl bg-white/[0.02] border border-white/5"
-                                            >
-                                                <div className="flex items-center justify-between gap-2 mb-1.5">
-                                                    <span className="text-sm font-bold text-white">
-                                                        {currentApp.name}
-                                                    </span>
-                                                    <span className="inline-flex items-center gap-1 text-[11px] font-mono text-emerald-400">
-                                                        <ExternalLink className="w-3 h-3" />
-                                                        {currentApp.host}
-                                                    </span>
-                                                </div>
-                                                <p className="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                                                    {currentApp.summary}
-                                                </p>
-                                            </motion.div>
-                                        </AnimatePresence>
+                                        ))}
                                     </div>
                                 )}
 
-                                <ul className="space-y-3.5">
-                                    {exp.points.map((point, j) => (
-                                        <motion.li
-                                            key={j}
-                                            initial={{ opacity: 0, x: 8 }}
-                                            whileInView={{ opacity: 1, x: 0 }}
-                                            viewport={{ once: true }}
-                                            transition={{ delay: j * 0.04 }}
-                                            className="flex items-start gap-3 text-slate-400 group/item"
-                                        >
-                                            <CheckCircle2 className="w-4 h-4 text-cyan-400 mt-1 shrink-0 opacity-70 group-hover/item:opacity-100 transition-opacity" />
-                                            <span className="text-sm md:text-base leading-relaxed group-hover/item:text-slate-200 transition-colors">
-                                                {point}
-                                            </span>
-                                        </motion.li>
-                                    ))}
-                                </ul>
-                            </div>
-                        </motion.div>
-                    ))}
+                                {exp.hasEcosystem && <AppSuite />}
+
+                                <Contributions exp={exp} />
+                            </motion.div>
+                        </AnimatePresence>
+                    </div>
                 </div>
             </div>
         </section>

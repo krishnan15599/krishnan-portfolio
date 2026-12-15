@@ -1,169 +1,143 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { Code2, Server, Layers, Wrench, GraduationCap } from "lucide-react";
+import { CreditCard, Cpu, GraduationCap, Layers, Server, Wrench, type LucideIcon } from "lucide-react";
+import { education, skillCategories } from "@/lib/resume-data";
+import { cn } from "@/lib/utils";
+import { popIn, staggerParent } from "@/lib/motion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Stagger, StaggerItem } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
-const skillGroups = [
-    {
-        title: "Frontend Engineering",
-        icon: Layers,
-        accent: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
-        skills: [
-            "Angular (19)",
-            "TypeScript",
-            "JavaScript (ES6+)",
-            "React",
-            "Next.js",
-            "RxJS",
-            "Tailwind CSS",
-            "Material UI",
-            "Angular Material",
-            "TanStack Query",
-            "Bootstrap",
-            "HTML5 / CSS3 / SCSS",
-        ],
-    },
-    {
-        title: "Backend & Real-Time",
-        icon: Server,
-        accent: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
-        skills: [
-            "Node.js",
-            "Express.js",
-            "PostgreSQL",
-            "Supabase",
-            "REST APIs",
-            "JWT",
-            "Socket.IO",
-            "Web Push",
-            "WebSocket",
-            "WebRTC",
-            "SIP.js",
-            "Plivo SDK",
-            "AWS Cognito",
-            "Firebase Cloud Messaging",
-        ],
-    },
-    {
-        title: "Platforms & Architecture",
-        icon: Code2,
-        accent: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
-        skills: [
-            "Razorpay",
-            "SaaS & CRM",
-            "Zoho Integrations",
-            "WhatsApp Business & RCS",
-            "SMS & Voice",
-            "Micro-frontend / iframe (postMessage)",
-            "White-label Theming",
-            "Role-Based UI Access",
-            "Vercel & Render",
-        ],
-    },
-    {
-        title: "Engineering & Process",
-        icon: Wrench,
-        accent: "text-amber-400 bg-amber-500/10 border-amber-500/20",
-        skills: [
-            "Reusable Component Architecture",
-            "Performance Optimization",
-            "Root-Cause Analysis",
-            "Requirement Analysis",
-            "UI Accessibility (WCAG)",
-            "Git",
-            "JIRA",
-            "Figma",
-            "Agile / Scrum",
-            "NgRx (Learning)",
-        ],
-    },
-];
+const categoryMeta: Record<string, { icon: LucideIcon; wide: boolean }> = {
+    frontend: { icon: Layers, wide: true },
+    platforms: { icon: CreditCard, wide: false },
+    backend: { icon: Server, wide: true },
+    tools: { icon: Wrench, wide: false },
+    engineering: { icon: Cpu, wide: true },
+};
+
+const order = ["frontend", "platforms", "backend", "tools", "engineering"];
+
+/** Skills used daily in production, highlighted for quick scanning. */
+const coreSkills = new Set([
+    "Angular (19)",
+    "TypeScript",
+    "React",
+    "RxJS",
+    "Next.js",
+    "Tailwind CSS",
+    "Node.js",
+    "Express.js",
+    "PostgreSQL",
+    "Socket.IO",
+    "WebRTC",
+    "Gemini API",
+    "Razorpay",
+    "WhatsApp Business",
+    "Git",
+]);
 
 export function Skills() {
+    const groups = order
+        .map((id) => skillCategories.find((c) => c.id === id))
+        .filter((c): c is (typeof skillCategories)[number] => Boolean(c));
+
     return (
-        <section id="skills" className="py-28 relative overflow-hidden border-t border-white/5">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="mb-16 text-center">
-                    <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-xs font-mono text-cyan-400 mb-4"
-                    >
-                        <Code2 className="w-3.5 h-3.5" />
-                        TECHNICAL SKILLS
-                    </motion.div>
-                    <motion.h2
-                        initial={{ opacity: 0, y: 16 }}
-                        whileInView={{ opacity: 1, y: 0 }}
-                        viewport={{ once: true }}
-                        className="text-4xl md:text-5xl font-black mb-4 text-white"
-                    >
-                        Tech Stack &amp; <span className="text-gradient-accent">Competencies</span>
-                    </motion.h2>
-                    <p className="text-slate-400 text-base md:text-lg max-w-2xl mx-auto">
-                        Full-stack capabilities spanning modern Angular &amp; React frontends, real-time WebRTC/Socket.IO systems, and Node.js/PostgreSQL backends.
-                    </p>
-                </div>
+        <section id="skills" className="relative border-t border-line bg-paper-2/70 py-28 md:py-36">
+            <div className="container-page">
+                <SectionHeading
+                    index="04"
+                    label="Skills"
+                    lines={[
+                        "The toolkit behind",
+                        <>
+                            the <span className="serif-accent">work</span>.
+                        </>,
+                    ]}
+                    description={
+                        <>
+                            Full-stack across Angular 19, React, real-time WebRTC/Socket.IO systems,
+                            Node.js/PostgreSQL backends and AI integrations.{" "}
+                            <span className="inline-flex items-center gap-1.5 whitespace-nowrap text-sm text-neutral-500">
+                                <span className="inline-block h-2.5 w-2.5 rounded-full bg-ink" /> = used daily
+                            </span>
+                        </>
+                    }
+                />
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    {skillGroups.map((group, i) => (
-                        <motion.div
-                            key={group.title}
-                            initial={{ opacity: 0, y: 20 }}
-                            whileInView={{ opacity: 1, y: 0 }}
-                            viewport={{ once: true, margin: "-60px" }}
-                            transition={{ delay: i * 0.08 }}
-                            className="p-7 rounded-3xl glass hover:border-cyan-500/30 transition-all group"
-                        >
-                            <div className="flex items-center gap-3.5 mb-6">
-                                <div className={`p-3 rounded-2xl border ${group.accent}`}>
-                                    <group.icon className="w-5 h-5" />
-                                </div>
-                                <h3 className="font-bold text-xl text-white">
-                                    {group.title}
-                                </h3>
-                            </div>
+                <Stagger className="grid gap-4 md:grid-cols-2 lg:grid-cols-3" stagger={0.08}>
+                    {groups.map((group) => {
+                        const meta = categoryMeta[group.id];
+                        const Icon = meta?.icon ?? Layers;
+                        return (
+                            <StaggerItem key={group.id} className={cn(meta?.wide && "lg:col-span-2")}>
+                                <SpotlightCard className="card h-full p-6 transition-[border-color,box-shadow] duration-500 hover:border-accent/30 hover:shadow-[0_24px_60px_-30px_rgba(43,78,255,0.3)] sm:p-7">
+                                    <div className="flex items-center justify-between gap-3">
+                                        <div className="flex items-center gap-3">
+                                            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-accent-soft text-accent transition-transform duration-500 ease-out-expo group-hover:-rotate-6 group-hover:scale-110">
+                                                <Icon className="h-5 w-5" />
+                                            </span>
+                                            <h3 className="font-display text-lg font-semibold tracking-tight">
+                                                {group.title}
+                                            </h3>
+                                        </div>
+                                        <span className="font-mono text-xs text-neutral-500">
+                                            {String(group.skills.length).padStart(2, "0")}
+                                        </span>
+                                    </div>
 
-                            <div className="flex flex-wrap gap-2">
-                                {group.skills.map((skill) => (
-                                    <motion.span
-                                        key={skill}
-                                        whileHover={{ y: -2, scale: 1.03 }}
-                                        className="px-3 py-1.5 rounded-xl bg-white/[0.04] text-slate-300 hover:text-white hover:bg-white/[0.08] border border-white/[0.08] hover:border-cyan-400/30 text-xs font-mono transition-colors cursor-default"
+                                    <motion.ul
+                                        variants={staggerParent(0.02, 0.15)}
+                                        initial="hidden"
+                                        whileInView="show"
+                                        viewport={{ once: true }}
+                                        className="mt-6 flex flex-wrap gap-1.5"
                                     >
-                                        {skill}
-                                    </motion.span>
-                                ))}
-                            </div>
-                        </motion.div>
-                    ))}
-                </div>
+                                        {group.skills.map((skill) => {
+                                            const core = coreSkills.has(skill);
+                                            return (
+                                                <motion.li
+                                                    key={skill}
+                                                    variants={popIn}
+                                                    className={cn(
+                                                        "cursor-default rounded-full border px-3 py-1.5 text-xs font-medium transition-colors duration-300",
+                                                        core
+                                                            ? "border-ink bg-ink text-paper hover:border-accent hover:bg-accent"
+                                                            : "border-line bg-paper text-neutral-700 hover:border-ink hover:text-ink"
+                                                    )}
+                                                >
+                                                    {skill}
+                                                </motion.li>
+                                            );
+                                        })}
+                                    </motion.ul>
+                                </SpotlightCard>
+                            </StaggerItem>
+                        );
+                    })}
 
-                {/* Education Strip */}
-                <motion.div
-                    initial={{ opacity: 0, y: 18 }}
-                    whileInView={{ opacity: 1, y: 0 }}
-                    viewport={{ once: true }}
-                    className="mt-8 p-6 rounded-3xl glass-subtle flex flex-col sm:flex-row sm:items-center justify-between gap-4"
-                >
-                    <div className="flex items-center gap-4">
-                        <div className="p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
-                            <GraduationCap className="w-6 h-6" />
-                        </div>
-                        <div>
-                            <div className="text-base font-bold text-white">
-                                Bachelor of Engineering — Computer Science &amp; Engineering
+                    <StaggerItem>
+                        <div className="relative isolate flex h-full flex-col justify-between overflow-hidden rounded-3xl bg-ink p-6 text-paper sm:p-7">
+                            <div aria-hidden className="absolute -right-16 -top-16 -z-10 h-48 w-48 rounded-full bg-accent/40 blur-3xl" />
+                            <div className="flex items-center justify-between">
+                                <span className="grid h-11 w-11 place-items-center rounded-2xl bg-white/10 text-accent-light">
+                                    <GraduationCap className="h-5 w-5" />
+                                </span>
+                                <span className="rounded-full border border-white/15 px-3 py-1 font-mono text-[11px] text-white/80">
+                                    {education.badge}
+                                </span>
                             </div>
-                            <div className="text-sm text-slate-400">
-                                Sri Ramakrishna Engineering College, Coimbatore
+                            <div className="mt-10">
+                                <div className="eyebrow text-white/50">Education</div>
+                                <div className="mt-2 font-display text-lg font-semibold leading-snug">
+                                    {education.degree}
+                                </div>
+                                <div className="mt-1 text-sm text-white/65">{education.institution}</div>
                             </div>
                         </div>
-                    </div>
-                    <span className="text-xs font-mono px-3 py-1.5 rounded-full bg-white/[0.04] border border-white/10 text-slate-300 self-start sm:self-auto">
-                        B.E. CSE
-                    </span>
-                </motion.div>
+                    </StaggerItem>
+                </Stagger>
             </div>
         </section>
     );

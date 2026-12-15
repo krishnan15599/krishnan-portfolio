@@ -1,91 +1,264 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------
+   Design tokens
+   Warm paper + ink, one confident cobalt accent used sparingly.
+------------------------------------------------------------------- */
 @theme {
   --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
-  --color-brand-primary: #6366f1;
-  --color-brand-cyan: #22d3ee;
-  --color-brand-emerald: #10b981;
+  --font-serif: var(--font-instrument), ui-serif, Georgia, serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #f6f5f1;
+  --color-paper-2: #efede6;
+  --color-ink: #0e0e10;
+  --color-ink-2: #19191c;
+  --color-line: #e3e0d7;
+  --color-accent: #2b4eff;
+  --color-accent-hover: #1d3ce6;
+  --color-accent-soft: #e8ecff;
+  --color-accent-light: #93a5ff;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-blob: blob 18s ease-in-out infinite;
+  --animate-marquee: marquee 45s linear infinite;
+  --animate-pulse-ring: pulse-ring 1.8s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes float {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-10px);
+    }
+  }
+
+  @keyframes blob {
+    0%,
+    100% {
+      transform: translate(0, 0) scale(1);
+    }
+    33% {
+      transform: translate(40px, -30px) scale(1.08);
+    }
+    66% {
+      transform: translate(-30px, 20px) scale(0.95);
+    }
+  }
+
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
+  @keyframes pulse-ring {
+    0% {
+      transform: scale(1);
+      opacity: 0.7;
+    }
+    100% {
+      transform: scale(1.45);
+      opacity: 0;
+    }
+  }
 }
 
-:root {
-  --background: #050811;
-  --foreground: #f1f5f9;
-  --surface: #0c1222;
-  --muted: #94a3b8;
-}
-
-body {
-  background-color: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans);
-  overflow-x: hidden;
-}
-
-h1, h2, h3, h4 {
-  font-family: var(--font-display);
-}
-
+/* ------------------------------------------------------------------
+   Base
+------------------------------------------------------------------- */
 @layer base {
   * {
-    @apply border-slate-800/80;
+    @apply border-line;
+  }
+
+  html {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    overflow-x: clip;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-display);
+  }
+
+  ::selection {
+    background: var(--color-accent);
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+    border-radius: 8px;
+  }
+
+  [id] {
+    scroll-margin-top: 5rem;
   }
 }
 
-.glass {
-  @apply backdrop-blur-xl bg-[#0c1222]/75 border border-white/10 shadow-2xl;
+/* ------------------------------------------------------------------
+   Components
+------------------------------------------------------------------- */
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-6xl px-5 sm:px-8;
+  }
+
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-neutral-600;
+  }
+
+  .card {
+    @apply rounded-3xl border border-line bg-white;
+  }
+
+  .chip {
+    @apply inline-flex items-center rounded-full border border-line bg-white px-3 py-1 text-xs font-medium text-neutral-700;
+  }
+
+  .serif-accent {
+    @apply font-serif font-normal italic tracking-[-0.01em] text-accent;
+  }
+
+  .btn {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold transition-[background-color,color,border-color,box-shadow,transform] duration-300 ease-out-expo active:scale-[0.97];
+  }
+
+  .btn-primary {
+    @apply bg-ink text-paper shadow-[0_10px_30px_-10px_rgba(14,14,16,0.5)] hover:bg-accent hover:shadow-[0_14px_34px_-10px_rgba(43,78,255,0.55)];
+  }
+
+  .btn-accent {
+    @apply bg-accent text-white shadow-[0_14px_34px_-12px_rgba(43,78,255,0.6)] hover:bg-accent-hover;
+  }
+
+  .btn-outline {
+    @apply border border-line bg-white/70 text-ink backdrop-blur hover:border-ink;
+  }
+
+  .btn-icon {
+    @apply inline-grid h-12 w-12 place-items-center rounded-full border border-line bg-white/70 text-neutral-700 backdrop-blur transition-colors duration-300 hover:border-ink hover:bg-ink hover:text-paper;
+  }
+
+  /* Cursor-following glow, driven by --mx / --my set from JS */
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    background: radial-gradient(
+      420px circle at var(--mx, 50%) var(--my, 50%),
+      color-mix(in oklab, var(--color-accent) 13%, transparent),
+      transparent 62%
+    );
+  }
+
+  .spotlight:hover::before {
+    opacity: 1;
+  }
 }
 
-.glass-subtle {
-  @apply backdrop-blur-md bg-white/[0.03] border border-white/[0.08];
-}
-
-.text-gradient {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-white via-cyan-200 to-indigo-400;
-}
-
-.text-gradient-accent {
-  @apply bg-clip-text text-transparent bg-gradient-to-r from-cyan-400 via-indigo-400 to-emerald-400;
-}
-
-.bg-grid-pattern {
+/* ------------------------------------------------------------------
+   Utilities
+------------------------------------------------------------------- */
+.bg-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(14, 14, 16, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(14, 14, 16, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-.bg-dot-pattern {
-  background-image: radial-gradient(rgba(148, 163, 184, 0.14) 1px, transparent 1px);
-  background-size: 24px 24px;
+.bg-grid-dark {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
-@keyframes aurora-drift {
-  0%, 100% {
-    transform: translate(0px, 0px) scale(1);
-  }
-  50% {
-    transform: translate(30px, -20px) scale(1.08);
-  }
+.mask-fade-x {
+  mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
 }
 
-.animate-aurora {
-  animation: aurora-drift 14s ease-in-out infinite;
+.mask-radial {
+  mask-image: radial-gradient(ellipse 70% 60% at 50% 0%, #000 30%, transparent 75%);
 }
 
-.animate-aurora-delayed {
-  animation: aurora-drift 18s ease-in-out infinite reverse;
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Subtle paper grain over the whole page */
+.grain::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  pointer-events: none;
+  opacity: 0.035;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.marquee-track:hover {
+  animation-play-state: paused;
 }
 
 ::-webkit-scrollbar {
-  width: 8px;
+  width: 10px;
 }
-
 ::-webkit-scrollbar-track {
-  background: #050811;
+  background: var(--color-paper);
+}
+::-webkit-scrollbar-thumb {
+  background: #cfcbc0;
+  border-radius: 999px;
+  border: 3px solid var(--color-paper);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #a8a396;
 }
 
-::-webkit-scrollbar-thumb {
-  @apply bg-slate-800 rounded-full hover:bg-cyan-500/40 transition-colors;
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .grain::after,
+  .no-print {
+    display: none !important;
+  }
 }

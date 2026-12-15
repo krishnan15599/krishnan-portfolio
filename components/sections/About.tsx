@@ -1,169 +1,116 @@
 "use client";
 
 import { motion } from "framer-motion";
-import {
-    User,
-    Code2,
-    Globe,
-    Radio,
-    Wallet,
-    Workflow,
-    ShieldCheck,
-    Server,
-} from "lucide-react";
+import { Radio, Sparkles, Wallet, Workflow } from "lucide-react";
+import { coreCompetencies } from "@/lib/resume-data";
+import { popIn, staggerParent } from "@/lib/motion";
+import { SectionHeading } from "@/components/ui/SectionHeading";
+import { Reveal, Stagger, StaggerItem } from "@/components/ui/Reveal";
+import { SpotlightCard } from "@/components/ui/SpotlightCard";
 
-const stats = [
-    { icon: User, label: "Experience", value: "3+ Years" },
-    { icon: Code2, label: "Frontend", value: "Angular 19 · React" },
-    { icon: Globe, label: "Backend", value: "Node.js · Supabase" },
-];
-
-const architecturePillars = [
+const pillars = [
     {
         icon: Workflow,
-        title: "Omnichannel Automation",
-        desc: "Visual flow builders (WhatsApp, RCS, IVR), DLT SMS, and scheduled campaign orchestration.",
-        accent: "text-cyan-400 bg-cyan-500/10 border-cyan-500/20",
+        title: "Omnichannel automation",
+        desc: "Visual flow builders for WhatsApp, RCS, Meta Flows and IVR, DLT-compliant SMS, and scheduled campaign orchestration.",
     },
     {
         icon: Radio,
-        title: "Real-Time Comms & Voice",
-        desc: "WebSocket chat inboxes with offline outbox, plus browser WebRTC/SIP.js/Plivo calling.",
-        accent: "text-indigo-400 bg-indigo-500/10 border-indigo-500/20",
+        title: "Real-time comms & voice",
+        desc: "WebSocket inbox for WhatsApp, RCS and Instagram with IndexedDB caching and an offline outbox, plus WebRTC, SIP.js and Plivo calling.",
     },
     {
         icon: Wallet,
-        title: "Billing & White-Label SaaS",
-        desc: "End-to-end Razorpay recharge wallets, GST invoicing, partner portals & brand theming.",
-        accent: "text-emerald-400 bg-emerald-500/10 border-emerald-500/20",
+        title: "Billing & white-label SaaS",
+        desc: "End-to-end Razorpay wallets, subscriptions and GST invoicing, collections recovery, and white-label partner portals.",
     },
     {
-        icon: Server,
-        title: "Multi-Tenant Full-Stack",
-        desc: "Node.js, Express, PostgreSQL & Socket.IO systems with JWT RBAC and webhook ingestion.",
-        accent: "text-amber-400 bg-amber-500/10 border-amber-500/20",
+        icon: Sparkles,
+        title: "AI & multi-tenant systems",
+        desc: "Node.js, Express, PostgreSQL and Socket.IO backends, plus Gemini API and ElevenLabs conversational AI integrations.",
     },
 ];
 
 export function About() {
     return (
-        <section id="about" className="py-28 relative overflow-hidden border-t border-white/5">
-            <div className="max-w-6xl mx-auto px-4">
-                <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
-                    {/* Left Column */}
-                    <motion.div
-                        initial={{ opacity: 0, x: -24 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-80px" }}
-                        transition={{ duration: 0.6 }}
-                        className="lg:col-span-6"
-                    >
-                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full glass-subtle text-xs font-mono text-cyan-400 mb-6">
-                            <ShieldCheck className="w-3.5 h-3.5" />
-                            ABOUT ME
-                        </div>
+        <section id="about" className="relative py-28 md:py-36">
+            <div className="container-page">
+                <SectionHeading
+                    index="01"
+                    label="About"
+                    lines={[
+                        "Turning complex SaaS workflows",
+                        <>
+                            into <span className="serif-accent">fast, reliable</span> products.
+                        </>,
+                    ]}
+                />
 
-                        <h2 className="text-3xl md:text-5xl font-black mb-7 leading-[1.12] text-white">
-                            Turning complex SaaS workflows into{" "}
-                            <span className="text-gradient-accent">fast, reliable products</span>.
-                        </h2>
-
-                        <div className="space-y-5 text-slate-400 text-base md:text-lg leading-relaxed">
+                <div className="grid grid-cols-1 gap-14 lg:grid-cols-12 lg:gap-16">
+                    <div className="lg:col-span-5">
+                        <Reveal className="space-y-5 text-base leading-relaxed text-neutral-600 md:text-[17px]">
                             <p>
-                                I&apos;m a Software Engineer with <span className="text-white font-semibold">3+ years</span> of hands-on experience building enterprise SaaS, CRM, and omnichannel communication platforms. At{" "}
-                                <span className="text-white font-semibold">MsgKart</span> (2 years), I ship across four production applications — an{" "}
-                                <span className="text-cyan-300">Angular 19 CRM</span> and three{" "}
-                                <span className="text-indigo-300">React + TypeScript</span> portals (Collections, Super Admin, and Partner/White-Label).
+                                I&apos;m a Software Engineer with{" "}
+                                <strong className="font-semibold text-ink">3+ years</strong> of experience
+                                building enterprise SaaS, CRM and omnichannel communication platforms, with
+                                deep expertise in{" "}
+                                <strong className="font-semibold text-ink">
+                                    Angular 19, TypeScript, RxJS and React
+                                </strong>
+                                .
                             </p>
                             <p>
-                                From WebSocket real-time inboxes and WebRTC browser calling to Razorpay billing engines and micro-frontend{" "}
-                                <code className="text-xs px-1.5 py-0.5 rounded bg-white/5 text-cyan-300 font-mono">
-                                    iframe / postMessage
-                                </code>{" "}
-                                integrations, I own features from requirement analysis through production deployment.
+                                At MsgKart I&apos;ve shipped production Campaign Management, Wallet/Billing,
+                                Real-Time Chat, Calling, Collections and white-label Partner portals for
+                                WhatsApp, RCS, SMS, Email and Voice, from requirement analysis through
+                                deployment.
                             </p>
                             <p>
-                                Outside work, I build full-stack systems with{" "}
-                                <span className="text-white font-medium">Node.js, Express, PostgreSQL (Supabase), and Socket.IO</span> — including a multi-tenant Delivery CRM for last-mile logistics.
+                                On the backend, I built a multi-tenant{" "}
+                                <strong className="font-semibold text-ink">Delivery CRM</strong> with Node.js,
+                                Express, PostgreSQL and Socket.IO, and AI tools on the{" "}
+                                <strong className="font-semibold text-ink">Gemini API and ElevenLabs</strong>.
                             </p>
-                        </div>
+                        </Reveal>
 
-                        <div className="mt-10 grid grid-cols-3 gap-3.5">
-                            {stats.map((stat, i) => (
-                                <motion.div
-                                    key={stat.label}
-                                    initial={{ opacity: 0, y: 16 }}
-                                    whileInView={{ opacity: 1, y: 0 }}
-                                    viewport={{ once: true }}
-                                    transition={{ delay: i * 0.08 }}
-                                    whileHover={{ y: -3 }}
-                                    className="p-4 rounded-2xl glass-subtle flex flex-col items-start group hover:border-cyan-500/30 transition-all"
-                                >
-                                    <stat.icon className="w-5 h-5 text-cyan-400 mb-2.5 group-hover:scale-110 transition-transform" />
-                                    <span className="text-base md:text-lg font-bold text-white mb-0.5">
-                                        {stat.value}
-                                    </span>
-                                    <span className="text-[11px] font-mono text-slate-400 uppercase tracking-wider">
-                                        {stat.label}
-                                    </span>
-                                </motion.div>
-                            ))}
-                        </div>
-                    </motion.div>
-
-                    {/* Right Column: Interactive Engineering Blueprint */}
-                    <motion.div
-                        initial={{ opacity: 0, x: 24 }}
-                        whileInView={{ opacity: 1, x: 0 }}
-                        viewport={{ once: true, margin: "-80px" }}
-                        transition={{ duration: 0.6 }}
-                        className="lg:col-span-6 relative"
-                    >
-                        <div className="p-6 sm:p-8 rounded-3xl glass relative overflow-hidden">
-                            <div className="absolute -top-24 -right-24 w-56 h-56 bg-cyan-500/10 rounded-full blur-3xl pointer-events-none" />
-                            <div className="absolute -bottom-24 -left-24 w-56 h-56 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
-
-                            <div className="flex items-center justify-between mb-6 pb-4 border-b border-white/10">
-                                <div className="flex items-center gap-2">
-                                    <span className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
-                                    <span className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
-                                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
-                                    <span className="ml-2 text-xs font-mono text-slate-400">
-                                        krishnan.architecture.ts
-                                    </span>
-                                </div>
-                                <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                                    Production Ready
-                                </span>
-                            </div>
-
-                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 relative z-10">
-                                {architecturePillars.map((pillar, idx) => (
-                                    <motion.div
-                                        key={pillar.title}
-                                        initial={{ opacity: 0, y: 14 }}
-                                        whileInView={{ opacity: 1, y: 0 }}
-                                        viewport={{ once: true }}
-                                        transition={{ delay: 0.1 + idx * 0.08 }}
-                                        whileHover={{ y: -4, scale: 1.01 }}
-                                        className="p-4 rounded-2xl bg-[#070b16]/90 border border-white/[0.07] hover:border-cyan-400/30 transition-all group"
-                                    >
-                                        <div
-                                            className={`w-10 h-10 rounded-xl border flex items-center justify-center mb-3 ${pillar.accent} group-hover:scale-110 transition-transform`}
-                                        >
-                                            <pillar.icon className="w-5 h-5" />
-                                        </div>
-                                        <h3 className="text-sm font-bold text-white mb-1.5">
-                                            {pillar.title}
-                                        </h3>
-                                        <p className="text-xs text-slate-400 leading-relaxed">
-                                            {pillar.desc}
-                                        </p>
-                                    </motion.div>
+                        <Reveal delay={0.1} className="mt-10">
+                            <h3 className="eyebrow mb-4">Core competencies</h3>
+                            <motion.ul
+                                variants={staggerParent(0.035)}
+                                initial="hidden"
+                                whileInView="show"
+                                viewport={{ once: true }}
+                                className="flex flex-wrap gap-2"
+                            >
+                                {coreCompetencies.map((item) => (
+                                    <motion.li key={item} variants={popIn} className="chip cursor-default transition-colors duration-300 hover:border-accent hover:text-accent">
+                                        {item}
+                                    </motion.li>
                                 ))}
-                            </div>
-                        </div>
-                    </motion.div>
+                            </motion.ul>
+                        </Reveal>
+                    </div>
+
+                    <Stagger className="grid gap-4 sm:grid-cols-2 lg:col-span-7" stagger={0.1}>
+                        {pillars.map((pillar, i) => (
+                            <StaggerItem key={pillar.title}>
+                                <SpotlightCard className="card h-full p-7 transition-[border-color,transform,box-shadow] duration-500 ease-out-expo hover:-translate-y-1 hover:border-accent/30 hover:shadow-[0_24px_60px_-30px_rgba(43,78,255,0.35)]">
+                                    <div className="flex items-start justify-between">
+                                        <span className="grid h-12 w-12 place-items-center rounded-2xl bg-accent-soft text-accent transition-transform duration-500 ease-out-expo group-hover:-rotate-6 group-hover:scale-110">
+                                            <pillar.icon className="h-5 w-5" />
+                                        </span>
+                                        <span className="font-mono text-xs text-neutral-400">0{i + 1}</span>
+                                    </div>
+                                    <h3 className="mt-8 font-display text-xl font-semibold tracking-tight">
+                                        {pillar.title}
+                                    </h3>
+                                    <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">
+                                        {pillar.desc}
+                                    </p>
+                                </SpotlightCard>
+                            </StaggerItem>
+                        ))}
+                    </Stagger>
                 </div>
             </div>
         </section>

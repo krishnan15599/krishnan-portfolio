@@ -1,31 +1,49 @@
-import type { Metadata } from "next";
-import { Inter, Outfit, JetBrains_Mono } from "next/font/google";
+import type { Metadata, Viewport } from "next";
+import { Inter, Outfit, JetBrains_Mono, Instrument_Serif } from "next/font/google";
+import { Navbar } from "@/components/layout/Navbar";
+import { Footer } from "@/components/layout/Footer";
+import { Providers } from "@/components/layout/Providers";
 import "./globals.css";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit" });
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter", display: "swap" });
+const outfit = Outfit({ subsets: ["latin"], variable: "--font-outfit", display: "swap" });
+const instrumentSerif = Instrument_Serif({
+  subsets: ["latin"],
+  weight: "400",
+  style: ["normal", "italic"],
+  variable: "--font-instrument",
+  display: "swap",
+});
 const jetbrainsMono = JetBrains_Mono({
   subsets: ["latin"],
-  variable: "--font-mono",
+  variable: "--font-jetbrains",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   title: "Krishnan K | Software Engineer — Angular, React, TypeScript, Node.js",
   description:
-    "Software Engineer with 3+ years of experience building enterprise SaaS, omnichannel CRM platforms (WhatsApp, RCS, Voice, Collections), and full-stack logistics systems.",
+    "Software Engineer with 3+ years of experience building enterprise SaaS, CRM, and omnichannel communication platforms (WhatsApp, RCS, SMS, Email, Voice), multi-tenant Delivery CRM, and AI-powered SQL tools.",
   authors: [{ name: "Krishnan K" }],
   keywords: [
     "Krishnan K",
     "Software Engineer",
     "Angular 19",
-    "React",
+    "React 19",
     "TypeScript",
     "Node.js",
     "Omnichannel CRM",
     "SaaS",
     "WebRTC",
+    "Gemini API",
+    "ElevenLabs",
     "Delivery CRM",
+    "SQLScope",
   ],
+};
+
+export const viewport: Viewport = {
+  themeColor: "#f6f5f1",
 };
 
 export default function RootLayout({
@@ -36,10 +54,21 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${outfit.variable} ${jetbrainsMono.variable} scroll-smooth`}
+      data-scroll-behavior="smooth"
+      className={`${inter.variable} ${outfit.variable} ${instrumentSerif.variable} ${jetbrainsMono.variable} scroll-smooth`}
     >
-      <body className="bg-[#050811] text-slate-100 antialiased font-sans selection:bg-cyan-500/30 selection:text-cyan-100">
-        {children}
+      <body className="grain bg-paper font-sans text-ink antialiased">
+        <Providers>
+          <a
+            href="#main"
+            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[110] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-sm focus:text-paper"
+          >
+            Skip to content
+          </a>
+          <Navbar />
+          <div id="main">{children}</div>
+          <Footer />
+        </Providers>
       </body>
     </html>
   );
